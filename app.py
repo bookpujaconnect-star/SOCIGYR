@@ -40,7 +40,7 @@ CORS(app)
 # Credentials & Configuration
 SOC_USER = os.environ.get("SOC_USER", "igyr")
 SOC_PASSWORD = os.environ.get("SOC_PASSWORD", "cutiee")
-MAIN_SERVER_URL = os.environ.get("MAIN_SERVER_URL", "https://igyr-india-get-your-result.onrender.com").rstrip('/')
+MAIN_SERVER_URL = os.environ.get("MAIN_SERVER_URL", "https://igyr.co.in").rstrip('/')
 ADMIN_SERVER_URL = os.environ.get("ADMIN_SERVER_URL", "https://igyr-admin-panel.onrender.com").rstrip('/')
 
 # Rolling historical time-series buffer for graph plotting
@@ -239,7 +239,7 @@ def _background_telemetry_worker():
     while True:
         try:
             now = time.time()
-            public_candidates = [MAIN_SERVER_URL, "http://127.0.0.1:5005", "http://localhost:5005"]
+            public_candidates = [MAIN_SERVER_URL, "https://igyr.co.in", "https://igyr-india-get-your-result.onrender.com", "http://127.0.0.1:5005", "http://localhost:5005"]
             admin_candidates = [ADMIN_SERVER_URL, "http://127.0.0.1:5007", "http://localhost:5007"]
             pub_ping, pub_lat = ping_server_fast(public_candidates)
             adm_ping, adm_lat = ping_server_fast(admin_candidates)

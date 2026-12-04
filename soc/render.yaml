@@ -20,4 +20,4 @@ services:
       - key: SOC_PASSWORD
         value: cutiee
       - key: MAIN_SERVER_URL
-        value: https://igyr-india-get-your-result.onrender.com
+        value: https://igyr.co.in
