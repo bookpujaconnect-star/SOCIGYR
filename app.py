@@ -3,9 +3,7 @@
 IGYR Central Security Operations Centre (SOC) - Dedicated Standalone Server
 Completely isolated from the main website server.
 Hosted on an independent server/port/Render service.
-Credentials:
-  ID: igyr
-  Password: cutiee
+Configure credentials via SOC_USER and SOC_PASSWORD environment variables.
 """
 
 import os
@@ -33,9 +31,36 @@ except ImportError:
     psutil = None
     PSUTIL_AVAILABLE = False
 
+BLOCKED_STATIC_EXTENSIONS = (
+    '.py', '.pyc', '.pyo', '.pyd', '.yaml', '.yml', '.md', '.env',
+    '.json', '.txt', '.log', '.bak', '.sql', '.sh', '.ini', '.cfg',
+    '.toml', '.key', '.pem', '.crt', '.lock'
+)
+BLOCKED_STATIC_BASENAMES = {'procfile', 'dockerfile', 'makefile', 'readme', 'license'}
+
 # Application Setup
 app = Flask(__name__, static_folder='.', static_url_path='')
 CORS(app)
+
+@app.before_request
+def block_sensitive_static_files():
+    """Prevent Flask static_folder='.' from serving backend code, configs, or secret files."""
+    raw_path = urllib.parse.unquote(request.path or '')
+    norm_path = raw_path.strip().lower()
+    if not norm_path or norm_path == '/':
+        return None
+    if norm_path.startswith('/api/') or norm_path.startswith('/soc/api/'):
+        return None
+
+    clean_path = norm_path.rstrip('/')
+    segments = [seg for seg in clean_path.split('/') if seg]
+    if any(seg.startswith('.') and seg != '.well-known' for seg in segments):
+        return make_response('Not Found', 404)
+
+    basename = segments[-1] if segments else ''
+    if basename in BLOCKED_STATIC_BASENAMES or clean_path.endswith(BLOCKED_STATIC_EXTENSIONS):
+        return make_response('Not Found', 404)
+    return None
 
 # Credentials & Configuration
 SOC_USER = os.environ.get("SOC_USER", "igyr")
@@ -239,7 +264,7 @@ def _background_telemetry_worker():
     while True:
         try:
             now = time.time()
-            public_candidates = [MAIN_SERVER_URL, "https://igyr.co.in", "https://igyr-india-get-your-result.onrender.com", "http://127.0.0.1:5005", "http://localhost:5005"]
+            public_candidates = [MAIN_SERVER_URL, "https://igyr.co.in", "http://127.0.0.1:5005", "http://localhost:5005"]
             admin_candidates = [ADMIN_SERVER_URL, "http://127.0.0.1:5007", "http://localhost:5007"]
             pub_ping, pub_lat = ping_server_fast(public_candidates)
             adm_ping, adm_lat = ping_server_fast(admin_candidates)
@@ -443,7 +468,7 @@ def health_probe():
 @app.route('/api/login', methods=['POST'])
 @app.route('/soc/api/login', methods=['POST'])
 def login():
-    """Authenticates SOC Operator using ID (igyr) and Password (cutiee)."""
+    """Authenticates SOC Operator using configured SOC_USER and SOC_PASSWORD."""
     data = request.json or {}
     user_id = str(data.get('id', '')).strip()
     password = str(data.get('password', '')).strip()

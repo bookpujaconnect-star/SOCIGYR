@@ -5,8 +5,7 @@ This folder contains the **independent SOC server** that runs on a separate serv
 ---
 
 ## 🔑 Login Credentials
-* **SOC ID:** `igyr`
-* **Password:** `cutiee`
+Configure via Render Environment Variables (`SOC_USER` and `SOC_PASSWORD`). Never commit live secrets to README files.
 
 ---
 
@@ -15,9 +14,9 @@ When deploying this SOC service on Render, add these Environment Variables:
 
 | Key | Value | Description |
 |---|---|---|
-| `SOC_USER` | `igyr` | SOC Operator Login ID |
-| `SOC_PASSWORD` | `cutiee` | SOC Operator Password |
-| `MONGO_URI` | `mongodb+srv://auradispatch2026_db_user:611LdmEjTS7WeqKW@cluster0.z9xcllt.mongodb.net/?appName=Cluster0` | Shared MongoDB connection for platform ON/OFF synchronization |
+| `SOC_USER` | `<set in Render Dashboard>` | SOC Operator Login ID |
+| `SOC_PASSWORD` | `<set in Render Dashboard>` | SOC Operator Password |
+| `MONGO_URI` | `<set in Render Dashboard>` | Shared MongoDB connection for platform ON/OFF synchronization |
 | `MAIN_SERVER_URL` | `https://igyr.co.in` | Target main platform URL monitored by this SOC |
 | `PYTHON_VERSION` | `3.9.16` | Python runtime version |
 

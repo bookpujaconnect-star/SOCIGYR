@@ -16,8 +16,8 @@ services:
       - key: MONGO_URI
         sync: false
       - key: SOC_USER
-        value: igyr
+        sync: false
       - key: SOC_PASSWORD
-        value: cutiee
+        sync: false
       - key: MAIN_SERVER_URL
         value: https://igyr.co.in
